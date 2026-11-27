@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Luz Solar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Luz Solar</title>
+<style>
+:root{--bg:#0b1020;--card:#151b30;--card2:#1c2440;--txt:#eef1fb;--mut:#98a2c3;--sun:#ffb938;--civil:#3b5bdb;--night:#1a2142;--uva:#a974ff;--uvb:#ff5c8a;--line:#262f52}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,system-ui,"SF Pro Text",sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100dvh}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.place{display:flex;gap:6px;align-items:center;font-weight:600;min-height:44px;max-width:75%}
+.place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{background:var(--card2);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;min-height:36px}
+.datebar{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.round{width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:20px}
+.datebar input{flex:1;min-width:0;height:44px;border-radius:12px;border:0;background:var(--card2);color:var(--txt);text-align:center;font:inherit;font-weight:600}
+svg.dial{width:100%;height:auto;display:block;max-height:60dvh}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.card{background:var(--card);border-radius:18px;padding:14px;text-align:left;border:1px solid var(--line)}
+.card h3{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card .big{font-size:22px;font-weight:700}
+.card .sub{font-size:13px;color:var(--mut)}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transform:translateY(100%);transition:transform .25s}
+.sheet.open{transform:none}
+.sheet .wrap{padding-top:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row b{font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px;margin:10px 0}
+.note{color:var(--mut);font-size:13px;margin:8px 4px}
+h2{margin:6px 4px;font-size:22px}
+.back{color:var(--sun);font-weight:600;min-height:44px;padding:0 4px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;padding:10px 0 0}
+.bars div{flex:1;border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;padding:2px 0 10px}
+.search{width:100%;height:46px;border-radius:12px;border:0;background:var(--card2);color:var(--txt);padding:0 14px;font:inherit;margin:8px 0}
+.result{display:block;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line)}
+.result small{color:var(--mut);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:2px 4px 4px;justify-content:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap" id="main">
+  <div class="top">
+    <button class="place" id="placeBtn" aria-label="Cambiar ubicación">📍 <span id="placeName"></span> ▾</button>
+    <button class="pill" id="todayBtn" hidden>Hoy</button>
+  </div>
+  <div class="datebar">
+    <button class="round" id="prev" aria-label="Día anterior">‹</button>
+    <input type="date" id="date" aria-label="Fecha">
+    <button class="round" id="next" aria-label="Día siguiente">›</button>
+  </div>
+  <svg class="dial" id="dial" viewBox="0 0 400 400" role="img" aria-label="Reloj de 24 horas"></svg>
+  <div class="legend">
+    <span><i style="background:var(--sun)"></i>Luz del día</span>
+    <span><i style="background:var(--civil)"></i>Crepúsculo civil</span>
+    <span><i style="background:var(--uva)"></i>UVA</span>
+    <span><i style="background:var(--uvb)"></i>UVB</span>
+  </div>
+  <div class="cards">
+    <button class="card" id="cardLight"><h3>☀️ Luz</h3><div class="big" id="cLightBig"></div><div class="sub" id="cLightSub"></div></button>
+    <button class="card" id="cardUV"><h3>🧴 UV</h3><div class="big" id="cUVBig"></div><div class="sub" id="cUVSub"></div></button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetLight"><div class="wrap">
+  <button class="back" data-close>‹ Atrás</button>
+  <h2>Luz del día</h2><div class="note" id="lightHead"></div>
+  <div class="panel" id="lightRows"></div>
+  <div class="note">Horas calculadas en el móvil con las ecuaciones solares de NOAA. Luz diurna a −0,833° y crepúsculo civil a −6°; suponen un horizonte despejado.</div>
+</div></div>
+
+<div class="sheet" id="sheetUV"><div class="wrap">
+  <button class="back" data-close>‹ Atrás</button>
+  <h2>Radiación UV</h2><div class="note" id="uvHead"></div>
+  <div class="panel" id="uvRows"></div>
+  <div class="panel"><div class="bars" id="uvBars"></div><div class="axis" id="uvAxis"></div></div>
+  <div class="note" id="uvNote"></div>
+  <div class="note">Franjas UVA y UVB = Sol por encima de 10° y 30° de elevación. El índice UV es el pronóstico de Open-Meteo (media horaria); solo se le envían tus coordenadas redondeadas a 2 decimales.</div>
+</div></div>
+
+<div class="sheet" id="sheetPlace"><div class="wrap">
+  <button class="back" data-close>‹ Atrás</button>
+  <h2>Ubicación</h2>
+  <button class="pill" id="locate" style="width:100%;margin:6px 0">📡 Usar mi ubicación</button>
+  <input class="search" id="q" placeholder="Buscar ciudad…" autocomplete="off">
+  <div id="results"></div>
+  <div class="note" id="placeMsg"></div>
+</div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
